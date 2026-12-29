@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Management Web Application | Info</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --text-muted: #486581;
+      --accent: #1d4ed8;
+      --accent-soft: #e0ebff;
+      --get: #15803d;
+      --get-bg: #dcfce7;
+      --post: #1d4ed8;
+      --post-bg: #dbeafe;
+      --put: #b45309;
+      --put-bg: #fef3c7;
+      --delete: #b91c1c;
+      --delete-bg: #fee2e2;
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    header {
+      background-color: var(--text);
+      color: #ffffff;
+      padding-block: 1.75rem;
+      padding-inline: 1.25rem;
+    }
+
+    .container {
+      max-inline-size: 960px;
+      margin-inline: auto;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.2;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    nav {
+      margin-block-start: 1.1rem;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav a {
+      display: inline-block;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      color: #ffffff;
+      background-color: rgb(255 255 255 / 12%);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      background-color: var(--accent);
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    nav a[aria-current="page"] {
+      background-color: var(--accent);
+    }
+
+    main {
+      padding-block: 2rem;
+      padding-inline: 1.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    section.card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 0.85rem;
+      color: var(--text-muted);
+    }
+
+    p:last-child {
+      margin-block-end: 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      color: var(--text);
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 0;
+      padding: 0;
+    }
+
+    .meta-item {
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+
+    .meta-item dt {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-block-end: 0.25rem;
+    }
+
+    .meta-item dd {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      margin-block-start: 0.75rem;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.93rem;
+      --label-1: "Method";
+      --label-2: "Endpoint";
+      --label-3: "Description";
+    }
+
+    caption {
+      text-align: start;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-block-end: 0.5rem;
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      text-align: start;
+      padding: 0.7rem 0.85rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--surface-muted);
+      font-weight: 600;
+      color: var(--text);
+      border-block-start: 1px solid var(--border);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background-color: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    .badge-get { color: var(--get); background-color: var(--get-bg); }
+    .badge-post { color: var(--post); background-color: var(--post-bg); }
+    .badge-put { color: var(--put); background-color: var(--put-bg); }
+    .badge-delete { color: var(--delete); background-color: var(--delete-bg); }
+
+    @container (width < 560px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        margin-block-end: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background-color: var(--surface-muted);
+      }
+
+      td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        font-weight: 600;
+        color: var(--text);
+      }
+    }
+
+    pre {
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
+
+    footer {
+      padding-block: 1.5rem;
+      padding-inline: 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Vehicle Management Web Application</h1>
+      <p>Static documentation page served from <code>public/info.html</code> using the Node.js <code>fs</code> module.</p>
+      <nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/vehicles">Vehicles (JSON)</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/info" aria-current="page">Info</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Application Overview</h2>
+      <p>
+        This project demonstrates core Node.js backend fundamentals without an external database.
+        Vehicle records are stored in in-memory JavaScript arrays across two independent servers.
+      </p>
+      <dl class="meta-list">
+        <div class="meta-item">
+          <dt>Part A Server</dt>
+          <dd>HTTP &amp; FS Modules (Port 3000)</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Part B Server</dt>
+          <dd>Express.js REST API (Port 4000)</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Module Format</dt>
+          <dd>ES Modules (ES6 Syntax)</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Data Storage</dt>
+          <dd>In-Memory JavaScript Array</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="http-routes-heading">
+      <h2 id="http-routes-heading">Part A: Node.js HTTP Server (<code>http://localhost:3000</code>)</h2>
+      <div tabindex="0" role="region" aria-labelledby="http-table-caption" class="table-wrapper">
+        <table>
+          <caption id="http-table-caption">Routes implemented in <code>httpServer.js</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Endpoint</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="badge badge-get">GET</span></th>
+              <td><code>/</code></td>
+              <td>Welcome page in HTML format with navigation links.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-get">GET</span></th>
+              <td><code>/vehicles</code></td>
+              <td>Returns all vehicle records as JSON.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-get">GET</span></th>
+              <td><code>/about</code></td>
+              <td>Application information page.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-get">GET</span></th>
+              <td><code>/info</code></td>
+              <td>Serves this static file (<code>public/info.html</code>) using <code>fs.readFile()</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-post">POST</span></th>
+              <td><code>/add-vehicle</code></td>
+              <td>Validates and adds a new vehicle record from a JSON request body.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="express-routes-heading">
+      <h2 id="express-routes-heading">Part B: Express.js REST API (<code>http://localhost:4000</code>)</h2>
+      <div tabindex="0" role="region" aria-labelledby="express-table-caption" class="table-wrapper">
+        <table>
+          <caption id="express-table-caption">CRUD endpoints implemented in <code>expressApp.js</code></caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Endpoint</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="badge badge-get">GET</span></th>
+              <td><code>/vehicles</code></td>
+              <td>Retrieve all vehicle records.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-get">GET</span></th>
+              <td><code>/vehicles/:id</code></td>
+              <td>Retrieve a specific vehicle by ID (returns <code>404</code> if not found).</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-post">POST</span></th>
+              <td><code>/vehicles</code></td>
+              <td>Add a new vehicle (returns <code>201 Created</code> on success).</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-put">PUT</span></th>
+              <td><code>/vehicles/:id</code></td>
+              <td>Update an existing vehicle's details by ID.</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-delete">DELETE</span></th>
+              <td><code>/vehicles/:id</code></td>
+              <td>Delete a vehicle record by ID.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="schema-heading">
+      <h2 id="schema-heading">Sample Vehicle JSON Structure</h2>
+      <figure style="margin: 0;">
+        <figcaption id="schema-caption">All five fields are required when creating a vehicle record:</figcaption>
+        <pre role="region" aria-labelledby="schema-caption" tabindex="0"><code class="language-json">{
+  "id": 1,
+  "vehicleName": "Hyundai Creta",
+  "vehicleNumber": "HR26AB1234",
+  "type": "SUV",
+  "price": 1500000
+}</code></pre>
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    <p>Full Stack Development &ndash; Node.js Lab Examination (MT1-LABEXAM)</p>
+  </footer>
+</body>
+</html>
